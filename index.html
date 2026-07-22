@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>ARCADE SOCIAL</title>
   <style>
+    :root {
+      --primary: #7c62e4;
+      --primary-hover: #684ed0;
+      --bg-main: #f4f5f9;
+      --card-bg: #ffffff;
+      --border-color: #e2e5f5;
+      --text-main: #2b2b2b;
+      --text-sub: #777777;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -13,40 +23,79 @@
     }
 
     body {
-      background-color: #f4f5f9;
-      color: #333;
+      background-color: var(--bg-main);
+      color: var(--text-main);
       display: flex;
       justify-content: center;
+      align-items: center;
+      min-height: 100vh;
       padding: 20px;
     }
 
     .app-container {
       width: 100%;
-      max-width: 500px;
-      background: #ffffff;
-      border-radius: 16px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      max-width: 480px;
+      height: 90vh;
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      min-height: 90vh;
+      position: relative;
     }
 
-    /* 상단 헤더 & 탭 */
-    header {
-      background: #7c62e4;
-      color: white;
-      padding: 16px;
+    /* --- 로그인 화면 --- */
+    #loginScreen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 30px;
       text-align: center;
-      font-size: 1.2rem;
-      font-weight: bold;
-      letter-spacing: 1px;
+    }
+
+    .login-title {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 8px;
+      letter-spacing: 2px;
+    }
+
+    .login-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+      margin-bottom: 32px;
+    }
+
+    .login-form {
+      width: 100%;
+    }
+
+    /* --- 헤더 및 내비게이션 --- */
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 18px;
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      box-shadow: 0 2px 8px rgba(124, 98, 228, 0.2);
     }
 
     nav {
       display: flex;
-      border-bottom: 1px solid #eee;
       background: #fafafa;
+      border-bottom: 1px solid #eee;
     }
 
     .nav-btn {
@@ -54,23 +103,25 @@
       padding: 12px 0;
       border: none;
       background: none;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       font-weight: 600;
-      color: #888;
+      color: var(--text-sub);
       cursor: pointer;
-      transition: 0.2s;
+      transition: all 0.2s ease;
     }
 
     .nav-btn.active {
-      color: #7c62e4;
-      border-bottom: 3px solid #7c62e4;
-      background: #fff;
+      color: var(--primary);
+      border-bottom: 3px solid var(--primary);
+      background: #ffffff;
     }
 
-    /* 본문 영역 */
+    /* --- 메인 컨텐츠 영역 --- */
     main {
       flex: 1;
+      overflow-y: auto;
       padding: 16px;
+      background: #f8f9fe;
     }
 
     .tab-content {
@@ -81,13 +132,55 @@
       display: block;
     }
 
-    /* --- [1] 인라인 피드 작성 창 (팝업 X) --- */
+    /* --- 버튼 및 공통 UI --- */
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-small {
+      border: none;
+      background: #f0f0f5;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      color: #555;
+      font-weight: 600;
+    }
+
+    .btn-small.danger {
+      background: #ffebeb;
+      color: #e53935;
+    }
+
+    .avatar-img {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #e0e0e0;
+      border: 1px solid #ddd;
+    }
+
+    /* --- 1. 인라인 게시글 작성 창 (팝업 X) --- */
     .create-post-card {
-      background: #f8f9fe;
-      border: 1px solid #e2e5f5;
-      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
       padding: 14px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
     }
 
     .create-post-header {
@@ -97,63 +190,48 @@
       margin-bottom: 10px;
     }
 
-    .profile-avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: #ddd;
+    .author-name {
+      font-weight: 700;
+      font-size: 0.95rem;
     }
 
     .create-post-input {
       width: 100%;
-      min-height: 70px;
-      border: 1px solid #e0e0e0;
-      border-radius: 8px;
-      padding: 10px;
+      min-height: 80px;
+      border: 1px solid #e2e5f5;
+      border-radius: 10px;
+      padding: 12px;
       font-size: 0.95rem;
       resize: none;
       outline: none;
+      transition: border-color 0.2s;
     }
 
     .create-post-input:focus {
-      border-color: #7c62e4;
+      border-color: var(--primary);
     }
 
     .create-post-actions {
       display: flex;
       justify-content: flex-end;
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
-    .btn-primary {
-      background: #7c62e4;
-      color: white;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-primary:hover {
-      background: #684ed0;
-    }
-
-    /* --- [2] 피드 게시글 아이템 --- */
+    /* --- 2. 피드 카드 및 댓글 --- */
     .post-card {
-      background: #fff;
+      background: #ffffff;
       border: 1px solid #eee;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
     }
 
     .post-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .user-info {
@@ -162,59 +240,146 @@
       gap: 10px;
     }
 
-    .user-name {
-      font-weight: 600;
-      font-size: 0.95rem;
-    }
-
     .post-time {
       font-size: 0.75rem;
-      color: #999;
+      color: var(--text-sub);
     }
 
-    .post-menu {
+    .post-actions-bar {
       display: flex;
-      gap: 6px;
+      gap: 12px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #f5f5f5;
     }
 
-    .btn-small {
+    .action-btn {
+      background: none;
       border: none;
-      background: #f0f0f5;
-      padding: 4px 8px;
-      border-radius: 4px;
-      font-size: 0.8rem;
+      font-size: 0.85rem;
+      color: var(--text-sub);
       cursor: pointer;
-      color: #555;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
     }
 
-    .btn-small.danger {
-      background: #ffebeb;
+    .action-btn.liked {
       color: #e53935;
-    }
-
-    .post-content {
-      font-size: 0.95rem;
-      line-height: 1.4;
-      white-space: pre-wrap;
-      word-break: break-word;
     }
 
     .edit-textarea {
       width: 100%;
-      min-height: 60px;
-      padding: 8px;
-      border: 1px solid #7c62e4;
-      border-radius: 6px;
+      min-height: 70px;
+      padding: 10px;
+      border: 1px solid var(--primary);
+      border-radius: 8px;
       margin-bottom: 8px;
       font-size: 0.95rem;
     }
 
-    /* --- [3] 설정 (프로필 사진 설정 포함) --- */
-    .settings-group {
+    /* 댓글 섹션 */
+    .comments-section {
+      margin-top: 12px;
       background: #fafafa;
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    .comment-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      padding: 4px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .comment-item:last-child {
+      border-bottom: none;
+    }
+
+    .comment-input-box {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .comment-input {
+      flex: 1;
+      padding: 6px 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+
+    /* --- 3. 유저 목록 --- */
+    .user-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #eee;
+    }
+
+    /* --- 4. DM 시스템 --- */
+    .dm-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .dm-messages {
+      flex: 1;
+      min-height: 380px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding: 10px;
+      background: #ffffff;
       border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
+      border: 1px solid #eee;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dm-bubble {
+      max-width: 75%;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .dm-bubble.me {
+      align-self: flex-end;
+      background: var(--primary);
+      color: white;
+      border-bottom-right-radius: 2px;
+    }
+
+    .dm-bubble.other {
+      align-self: flex-start;
+      background: #eef0fa;
+      color: #333;
+      border-bottom-left-radius: 2px;
+    }
+
+    .dm-input-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* --- 5. 설정 탭 --- */
+    .settings-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 18px;
+      border: 1px solid #eee;
     }
 
     .profile-preview-wrapper {
@@ -222,21 +387,21 @@
       flex-direction: column;
       align-items: center;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 20px;
     }
 
     .profile-preview-img {
-      width: 90px;
-      height: 90px;
+      width: 100px;
+      height: 100px;
       border-radius: 50%;
       object-fit: cover;
-      border: 3px solid #7c62e4;
+      border: 3px solid var(--primary);
     }
 
     .form-label {
       font-size: 0.85rem;
-      font-weight: 600;
-      color: #666;
+      font-weight: 700;
+      color: #555;
       margin-bottom: 6px;
       display: block;
     }
@@ -246,52 +411,57 @@
       padding: 10px;
       border: 1px solid #ddd;
       border-radius: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       font-size: 0.95rem;
     }
 
-    .file-input-wrapper {
-      position: relative;
-    }
-
-    .file-input-wrapper input[type="file"] {
-      display: none;
-    }
-
     .file-upload-btn {
-      display: inline-block;
-      padding: 8px 14px;
+      padding: 8px 16px;
       background: #eef0fa;
-      color: #7c62e4;
-      font-weight: 600;
-      border-radius: 6px;
+      color: var(--primary);
+      font-weight: 700;
+      border-radius: 8px;
       cursor: pointer;
       font-size: 0.85rem;
+      display: inline-block;
     }
   </style>
 </head>
 <body>
 
 <div class="app-container">
+  <!-- 로그인 전 화면 -->
+  <div id="loginScreen">
+    <div class="login-title">ARCADE SOCIAL</div>
+    <div class="login-subtitle">계정에 로그인하여 피드를 공유하세요</div>
+    <div class="login-form">
+      <label class="form-label" style="text-align: left;">사용자 ID</label>
+      <input type="text" id="loginInputId" class="form-input" value="ROSSY" placeholder="아이디 입력">
+      <button class="btn-primary" style="width: 100%; padding: 12px;" onclick="login()">ROSSY 계정으로 시작하기</button>
+    </div>
+  </div>
+
+  <!-- 메인 서비스 앱 헤더 -->
   <header>ARCADE SOCIAL</header>
 
-  <!-- 탭 메뉴 -->
+  <!-- 탭 내비게이션 -->
   <nav>
-    <button class="nav-btn active" onclick="switchTab('feedTab')">피드</button>
-    <button class="nav-btn" onclick="switchTab('settingsTab')">설정</button>
+    <button class="nav-btn active" onclick="switchTab('feedTab', this)">피드</button>
+    <button class="nav-btn" onclick="switchTab('usersTab', this)">유저</button>
+    <button class="nav-btn" onclick="switchTab('dmTab', this)">DM</button>
+    <button class="nav-btn" onclick="switchTab('settingsTab', this)">설정</button>
   </nav>
 
   <main>
     <!-- [FEED TAB] -->
     <div id="feedTab" class="tab-content active">
-      
-      <!-- 팝업 없는 인라인 글 작성 창 -->
+      <!-- 팝업 없는 인라인 피드 작성란 -->
       <div class="create-post-card">
         <div class="create-post-header">
-          <img id="postAvatar" class="profile-avatar" src="https://via.placeholder.com/150/7c62e4/ffffff?text=ROSSY" alt="내 프사">
-          <span style="font-weight: 600; font-size: 0.9rem;" id="postAuthorName">ROSSY</span>
+          <img id="myAvatarFeed" class="avatar-img" src="" alt="내 프사">
+          <span id="myAuthorFeed" class="author-name"></span>
         </div>
-        <textarea id="newPostText" class="create-post-input" placeholder="어떤 생각을 하고 계신가요?"></textarea>
+        <textarea id="newPostText" class="create-post-input" placeholder="어떤 이야기를 하고 싶으신가요?"></textarea>
         <div class="create-post-actions">
           <button class="btn-primary" onclick="createPost()">게시하기</button>
         </div>
@@ -301,69 +471,132 @@
       <div id="feedList"></div>
     </div>
 
+    <!-- [USERS TAB] -->
+    <div id="usersTab" class="tab-content">
+      <h3 style="margin-bottom: 12px; font-size: 1rem;">소속 유저 목록</h3>
+      <div id="userListContainer"></div>
+    </div>
+
+    <!-- [DM TAB] -->
+    <div id="dmTab" class="tab-content">
+      <div class="dm-container">
+        <div style="font-weight: 700; margin-bottom: 8px; font-size: 0.95rem;">대화 상대: <span id="dmTargetName">관리자</span></div>
+        <div id="dmMessages" class="dm-messages"></div>
+        <div class="dm-input-group">
+          <input type="text" id="dmInput" class="form-input" style="margin-bottom: 0;" placeholder="메시지를 입력하세요..." onkeypress="handleDmKeyPress(event)">
+          <button class="btn-primary" onclick="sendDm()">전송</button>
+        </div>
+      </div>
+    </div>
+
     <!-- [SETTINGS TAB] -->
     <div id="settingsTab" class="tab-content">
-      <div class="settings-group">
-        <h3 style="margin-bottom: 16px; font-size: 1.05rem;">프로필 설정</h3>
+      <div class="settings-card">
+        <h3 style="margin-bottom: 16px; font-size: 1.05rem;">프로필 및 정보 설정</h3>
         
         <div class="profile-preview-wrapper">
-          <img id="settingAvatarPreview" class="profile-preview-img" src="https://via.placeholder.com/150/7c62e4/ffffff?text=ROSSY" alt="프로필 미리보기">
+          <img id="settingAvatarPreview" class="profile-preview-img" src="" alt="프로필 미리보기">
           <label class="file-upload-btn">
             프로필 사진 선택
-            <input type="file" id="profileImgInput" accept="image/*" onchange="handleProfileImageUpload(event)">
+            <input type="file" id="profileImgInput" accept="image/*" style="display: none;" onchange="handleProfileImageUpload(event)">
           </label>
         </div>
 
-        <label class="form-label">아이디</label>
-        <input type="text" id="settingUserId" class="form-input" value="ROSSY">
+        <label class="form-label">아이디 (ID)</label>
+        <input type="text" id="settingUserId" class="form-input">
 
         <label class="form-label">상태 메시지</label>
-        <input type="text" id="settingStatusMsg" class="form-input" value="ARCADE SOCIAL에 오신 것을 환영합니다!">
+        <input type="text" id="settingStatusMsg" class="form-input">
 
-        <button class="btn-primary" style="width: 100%; margin-top: 8px;" onclick="saveProfileSettings()">저장하기</button>
+        <button class="btn-primary" style="width: 100%; margin-top: 8px; padding: 12px;" onclick="saveProfileSettings()">설정 저장하기</button>
+        <button class="btn-small danger" style="width: 100%; margin-top: 12px; padding: 10px;" onclick="logout()">로그아웃</button>
       </div>
     </div>
   </main>
 </div>
 
 <script>
-  // 초기 데이터 상태
-  let userProfile = {
-    name: "ROSSY",
-    statusMsg: "ARCADE SOCIAL에 오신 것을 환영합니다!",
-    avatar: "https://via.placeholder.com/150/7c62e4/ffffff?text=ROSSY"
+  // 기본 데이터 구조
+  const DEFAULT_AVATAR = "https://via.placeholder.com/150/7c62e4/ffffff?text=ROSSY";
+
+  let currentUser = {
+    id: "ROSSY",
+    statusMsg: "ARCADE SOCIAL에 로그인되었습니다.",
+    avatar: DEFAULT_AVATAR
   };
 
   let posts = [
     {
-      id: 1,
+      id: 101,
       author: "ROSSY",
-      avatar: "https://via.placeholder.com/150/7c62e4/ffffff?text=ROSSY",
-      content: "오늘 ARCADE SOCIAL 웹 앱 업데이트 완료! 피드 수정 및 삭제 기능이 들어갔습니다 🎉",
+      avatar: DEFAULT_AVATAR,
+      content: "ARCADE SOCIAL 전체 기능 테스트 게시글입니다. 피드 인라인 작성, 수정, 삭제 기능이 올바르게 동작합니다.",
       time: "방금 전",
-      isEditing: false
+      likes: 3,
+      isLiked: false,
+      isEditing: false,
+      comments: [
+        { id: 1, author: "System", content: "환영합니다! 피드 테스트를 진행해보세요." }
+      ]
     }
   ];
 
-  // 탭 전환
-  function switchTab(tabId) {
+  let dmMessages = [
+    { sender: "other", text: "안녕하세요! ARCADE SOCIAL DM 시스템입니다." },
+    { sender: "me", text: "네, 대화 테스트 중입니다." }
+  ];
+
+  let registeredUsers = [
+    { name: "ROSSY", status: "온라인", avatar: DEFAULT_AVATAR },
+    { name: "DEVELOPER", status: "작업 중", avatar: "https://via.placeholder.com/150/4e68d0/ffffff?text=DEV" },
+    { name: "GUEST_01", status: "오프라인", avatar: "https://via.placeholder.com/150/888888/ffffff?text=GUEST" }
+  ];
+
+  // 앱 초기화
+  function initApp() {
+    renderProfileUI();
+    renderFeed();
+    renderUsers();
+    renderDm();
+  }
+
+  // 로그인 처리
+  function login() {
+    const inputId = document.getElementById('loginInputId').value.trim();
+    if (!inputId) {
+      alert("아이디를 입력해주세요.");
+      return;
+    }
+    currentUser.id = inputId;
+    document.getElementById('loginScreen').style.display = 'none';
+    initApp();
+  }
+
+  // 로그아웃
+  function logout() {
+    document.getElementById('loginScreen').style.display = 'flex';
+  }
+
+  // 탭 전환 logic
+  function switchTab(tabId, btnElement) {
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
     
     document.getElementById(tabId).classList.add('active');
-    event.target.classList.add('active');
+    btnElement.classList.add('active');
   }
 
-  // 화면 렌더링
-  function renderApp() {
-    // 프로필 UI 업데이트
-    document.getElementById('postAvatar').src = userProfile.avatar;
-    document.getElementById('postAuthorName').innerText = userProfile.name;
-    document.getElementById('settingAvatarPreview').src = userProfile.avatar;
-    document.getElementById('settingUserId').value = userProfile.name;
-    document.getElementById('settingStatusMsg').value = userProfile.statusMsg;
+  // 프로필 UI 바인딩
+  function renderProfileUI() {
+    document.getElementById('myAvatarFeed').src = currentUser.avatar;
+    document.getElementById('myAuthorFeed').innerText = currentUser.id;
+    document.getElementById('settingAvatarPreview').src = currentUser.avatar;
+    document.getElementById('settingUserId').value = currentUser.id;
+    document.getElementById('settingStatusMsg').value = currentUser.statusMsg;
+  }
 
-    // 피드 목록 렌더링
+  // 1. 피드 렌더링
+  function renderFeed() {
     const feedList = document.getElementById('feedList');
     feedList.innerHTML = '';
 
@@ -372,37 +605,60 @@
       card.className = 'post-card';
 
       if (post.isEditing) {
-        // 수정 모드 렌더링
+        // 수정 상태일 때
         card.innerHTML = `
           <div class="post-header">
             <div class="user-info">
-              <img class="profile-avatar" src="${post.avatar}">
-              <span class="user-name">${post.author}</span>
+              <img class="avatar-img" src="${post.avatar}">
+              <span class="author-name">${post.author}</span>
             </div>
           </div>
           <textarea id="edit-input-${post.id}" class="edit-textarea">${post.content}</textarea>
           <div style="display: flex; gap: 6px; justify-content: flex-end;">
             <button class="btn-small" onclick="cancelEdit(${post.id})">취소</button>
-            <button class="btn-primary" style="padding: 4px 10px; font-size: 0.8rem;" onclick="saveEdit(${post.id})">저장</button>
+            <button class="btn-primary" style="padding: 5px 12px; font-size: 0.8rem;" onclick="saveEdit(${post.id})">저장</button>
           </div>
         `;
       } else {
-        // 일반 글 렌더링
+        // 일반 게시판 보기 상태일 때
+        const commentsHtml = post.comments.map(c => `
+          <div class="comment-item">
+            <span><strong>${c.author}:</strong> ${escapeHtml(c.content)}</span>
+            ${c.author === currentUser.id ? `<button class="btn-small danger" style="padding:2px 4px; font-size:0.7rem;" onclick="deleteComment(${post.id}, ${c.id})">삭제</button>` : ''}
+          </div>
+        `).join('');
+
         card.innerHTML = `
           <div class="post-header">
             <div class="user-info">
-              <img class="profile-avatar" src="${post.avatar}">
+              <img class="avatar-img" src="${post.avatar}">
               <div>
-                <div class="user-name">${post.author}</div>
+                <div class="author-name">${post.author}</div>
                 <div class="post-time">${post.time}</div>
               </div>
             </div>
-            <div class="post-menu">
-              <button class="btn-small" onclick="toggleEdit(${post.id})">수정</button>
-              <button class="btn-small danger" onclick="deletePost(${post.id})">삭제</button>
+            ${post.author === currentUser.id ? `
+              <div style="display:flex; gap:4px;">
+                <button class="btn-small" onclick="toggleEdit(${post.id})">수정</button>
+                <button class="btn-small danger" onclick="deletePost(${post.id})">삭제</button>
+              </div>
+            ` : ''}
+          </div>
+          <div style="font-size: 0.95rem; line-height: 1.4; white-space: pre-wrap;">${escapeHtml(post.content)}</div>
+          
+          <div class="post-actions-bar">
+            <button class="action-btn ${post.isLiked ? 'liked' : ''}" onclick="toggleLike(${post.id})">
+              ♥ 좋아요 ${post.likes}
+            </button>
+          </div>
+
+          <div class="comments-section">
+            <div id="comments-list-${post.id}">${commentsHtml}</div>
+            <div class="comment-input-box">
+              <input type="text" id="comment-input-${post.id}" class="comment-input" placeholder="댓글 작성...">
+              <button class="btn-small" onclick="addComment(${post.id})">등록</button>
             </div>
           </div>
-          <div class="post-content">${escapeHtml(post.content)}</div>
         `;
       }
 
@@ -410,7 +666,7 @@
     });
   }
 
-  // [피드] 새 게시글 등록 (인라인 작성)
+  // 게시글 작성 (팝업 X 인라인 창)
   function createPost() {
     const input = document.getElementById('newPostText');
     const content = input.value.trim();
@@ -422,91 +678,193 @@
 
     const newPost = {
       id: Date.now(),
-      author: userProfile.name,
-      avatar: userProfile.avatar,
+      author: currentUser.id,
+      avatar: currentUser.avatar,
       content: content,
       time: "방금 전",
-      isEditing: false
+      likes: 0,
+      isLiked: false,
+      isEditing: false,
+      comments: []
     };
 
     posts.unshift(newPost);
     input.value = '';
-    renderApp();
+    renderFeed();
   }
 
-  // [피드] 게시글 삭제
+  // 게시글 삭제
   function deletePost(id) {
     if (confirm("게시글을 삭제하시겠습니까?")) {
       posts = posts.filter(post => post.id !== id);
-      renderApp();
+      renderFeed();
     }
   }
 
-  // [피드] 수정 모드 토글 및 저장
+  // 게시글 수정 모드 전환 / 저장 / 취소
   function toggleEdit(id) {
-    posts = posts.map(post => post.id === id ? { ...post, isEditing: true } : post);
-    renderApp();
+    posts = posts.map(p => p.id === id ? { ...p, isEditing: true } : p);
+    renderFeed();
   }
 
   function cancelEdit(id) {
-    posts = posts.map(post => post.id === id ? { ...post, isEditing: false } : post);
-    renderApp();
+    posts = posts.map(p => p.id === id ? { ...p, isEditing: false } : p);
+    renderFeed();
   }
 
   function saveEdit(id) {
-    const updatedContent = document.getElementById(`edit-input-${id}`).value.trim();
-    if (!updatedContent) {
-      alert("내용을 입력해주세요.");
+    const val = document.getElementById(`edit-input-${id}`).value.trim();
+    if (!val) {
+      alert("내용을 입력하세요.");
       return;
     }
-
-    posts = posts.map(post => {
-      if (post.id === id) {
-        return { ...post, content: updatedContent, isEditing: false };
-      }
-      return post;
-    });
-
-    renderApp();
+    posts = posts.map(p => p.id === id ? { ...p, content: val, isEditing: false } : p);
+    renderFeed();
   }
 
-  // [설정] 프로필 사진 파일 업로드 처리
-  function handleProfileImageUpload(event) {
-    const file = event.target.files[0];
+  // 좋아요 기능
+  function toggleLike(id) {
+    posts = posts.map(p => {
+      if (p.id === id) {
+        const isLiked = !p.isLiked;
+        return {
+          ...p,
+          isLiked: isLiked,
+          likes: isLiked ? p.likes + 1 : p.likes - 1
+        };
+      }
+      return p;
+    });
+    renderFeed();
+  }
+
+  // 댓글 추가 및 삭제
+  function addComment(postId) {
+    const input = document.getElementById(`comment-input-${postId}`);
+    const text = input.value.trim();
+    if (!text) return;
+
+    posts = posts.map(p => {
+      if (p.id === postId) {
+        return {
+          ...p,
+          comments: [...p.comments, { id: Date.now(), author: currentUser.id, content: text }]
+        };
+      }
+      return p;
+    });
+
+    renderFeed();
+  }
+
+  function deleteComment(postId, commentId) {
+    posts = posts.map(p => {
+      if (p.id === postId) {
+        return {
+          ...p,
+          comments: p.comments.filter(c => c.id !== commentId)
+        };
+      }
+      return p;
+    });
+    renderFeed();
+  }
+
+  // 2. 유저 목록 렌더링
+  function renderUsers() {
+    const container = document.getElementById('userListContainer');
+    container.innerHTML = '';
+
+    registeredUsers.forEach(u => {
+      const item = document.createElement('div');
+      item.className = 'user-card';
+      item.innerHTML = `
+        <div style="display:flex; align-items:center; gap:10px;">
+          <img class="avatar-img" src="${u.avatar}">
+          <div>
+            <div style="font-weight:700; font-size:0.9rem;">${u.name}</div>
+            <div style="font-size:0.75rem; color:#888;">${u.status}</div>
+          </div>
+        </div>
+        <button class="btn-small" onclick="startDm('${u.name}')">DM 보내기</button>
+      `;
+      container.appendChild(item);
+    });
+  }
+
+  // 3. DM 기능
+  function renderDm() {
+    const box = document.getElementById('dmMessages');
+    box.innerHTML = '';
+
+    dmMessages.forEach(msg => {
+      const bubble = document.createElement('div');
+      bubble.className = `dm-bubble ${msg.sender === 'me' ? 'me' : 'other'}`;
+      bubble.innerText = msg.text;
+      box.appendChild(bubble);
+    });
+
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function sendDm() {
+    const input = document.getElementById('dmInput');
+    const val = input.value.trim();
+    if (!val) return;
+
+    dmMessages.push({ sender: "me", text: val });
+    input.value = '';
+    renderDm();
+  }
+
+  function handleDmKeyPress(e) {
+    if (e.key === 'Enter') sendDm();
+  }
+
+  function startDm(userName) {
+    document.getElementById('dmTargetName').innerText = userName;
+    switchTab('dmTab', document.querySelectorAll('.nav-btn')[2]);
+  }
+
+  // 4. 프로필 설정 및 업로드 처리
+  function handleProfileImageUpload(e) {
+    const file = e.target.files[0];
     if (file) {
       const reader = new FileReader();
-      reader.onload = function(e) {
-        userProfile.avatar = e.target.result;
-        document.getElementById('settingAvatarPreview').src = e.target.result;
+      reader.onload = function(evt) {
+        currentUser.avatar = evt.target.result;
+        document.getElementById('settingAvatarPreview').src = evt.target.result;
       };
       reader.readAsDataURL(file);
     }
   }
 
-  // [설정] 프로필 저장
   function saveProfileSettings() {
-    const newName = document.getElementById('settingUserId').value.trim();
+    const newId = document.getElementById('settingUserId').value.trim();
     const newStatus = document.getElementById('settingStatusMsg').value.trim();
 
-    if (!newName) {
+    if (!newId) {
       alert("아이디를 입력해주세요.");
       return;
     }
 
-    userProfile.name = newName;
-    userProfile.statusMsg = newStatus;
+    currentUser.id = newId;
+    currentUser.statusMsg = newStatus;
 
-    alert("프로필 설정이 저장되었습니다!");
-    renderApp();
+    // 내가 쓴 게시판 작성자 정보 갱신
+    posts = posts.map(p => p.author === currentUser.id ? { ...p, avatar: currentUser.avatar } : p);
+
+    alert("프로필 설정이 저장되었습니다.");
+    renderProfileUI();
+    renderFeed();
   }
 
-  // 텍스트 보안 이스케이프
   function escapeHtml(str) {
     return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
-  // 초기 실행
-  renderApp();
+  // 최초 초기화 실행
+  initApp();
 </script>
 
 </body>
