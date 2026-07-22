@@ -2,682 +2,512 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PiPPOP (삐뽀) — Real-Time Social Platform</title>
-  
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ARCADE SOCIAL</title>
   <style>
-    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
-
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
 
     body {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
-      background-color: #E5E5EA;
-      color: #1C1C1E;
-      margin: 0; padding: 0;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
+      background-color: #f4f5f9;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
     }
 
-    .ios-glass {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(25px);
-      -webkit-backdrop-filter: blur(25px);
-      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    .app-container {
+      width: 100%;
+      max-width: 500px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 90vh;
     }
 
-    .ios-card {
-      background: #FFFFFF;
-      border-radius: 20px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
-      border: 1px solid rgba(0, 0, 0, 0.04);
+    /* 상단 헤더 & 탭 */
+    header {
+      background: #7c62e4;
+      color: white;
+      padding: 16px;
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: bold;
+      letter-spacing: 1px;
     }
 
-    .pippop-btn-pink {
-      background-color: #FFB6C1;
-      color: #1C1C1E;
-      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .pippop-btn-pink:active {
-      transform: scale(0.95);
-      background-color: #FFA0B0;
+    nav {
+      display: flex;
+      border-bottom: 1px solid #eee;
+      background: #fafafa;
     }
 
-    .pippop-bubble-me {
-      background-color: #FFB6C1;
-      color: #1C1C1E;
-      border-radius: 20px 20px 4px 20px;
+    .nav-btn {
+      flex: 1;
+      padding: 12px 0;
+      border: none;
+      background: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #888;
+      cursor: pointer;
+      transition: 0.2s;
     }
 
-    .pippop-bubble-other {
-      background-color: #FFFFFF;
-      color: #1C1C1E;
-      border-radius: 20px 20px 20px 4px;
-      border: 1px solid rgba(0,0,0,0.05);
+    .nav-btn.active {
+      color: #7c62e4;
+      border-bottom: 3px solid #7c62e4;
+      background: #fff;
     }
 
-    @keyframes cloudPulse {
-      0% { transform: scale(0.95); opacity: 0.6; }
-      50% { transform: scale(1.05); opacity: 1; }
-      100% { transform: scale(0.95); opacity: 0.6; }
-    }
-    .animate-cloud {
-      animation: cloudPulse 1.2s infinite ease-in-out;
+    /* 본문 영역 */
+    main {
+      flex: 1;
+      padding: 16px;
     }
 
-    @keyframes popBomb {
-      0% { transform: scale(0) rotate(-10deg); opacity: 0; }
-      50% { transform: scale(1.2) rotate(5deg); opacity: 1; }
-      100% { transform: scale(1) rotate(0deg); opacity: 1; }
-    }
-    .animate-pop-bomb {
-      animation: popBomb 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    .tab-content {
+      display: none;
     }
 
-    @keyframes sirenFlash {
-      0%, 100% { background-color: rgba(239, 68, 68, 0.2); }
-      50% { background-color: rgba(239, 68, 68, 0.6); }
-    }
-    .animate-siren {
-      animation: sirenFlash 0.3s infinite;
+    .tab-content.active {
+      display: block;
     }
 
-    ::-webkit-scrollbar { width: 4px; }
-    ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.1); border-radius: 4px; }
+    /* --- [1] 인라인 피드 작성 창 (팝업 X) --- */
+    .create-post-card {
+      background: #f8f9fe;
+      border: 1px solid #e2e5f5;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 20px;
+    }
+
+    .create-post-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .profile-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #ddd;
+    }
+
+    .create-post-input {
+      width: 100%;
+      min-height: 70px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.95rem;
+      resize: none;
+      outline: none;
+    }
+
+    .create-post-input:focus {
+      border-color: #7c62e4;
+    }
+
+    .create-post-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      background: #7c62e4;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: #684ed0;
+    }
+
+    /* --- [2] 피드 게시글 아이템 --- */
+    .post-card {
+      background: #fff;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .post-time {
+      font-size: 0.75rem;
+      color: #999;
+    }
+
+    .post-menu {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-small {
+      border: none;
+      background: #f0f0f5;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: #555;
+    }
+
+    .btn-small.danger {
+      background: #ffebeb;
+      color: #e53935;
+    }
+
+    .post-content {
+      font-size: 0.95rem;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .edit-textarea {
+      width: 100%;
+      min-height: 60px;
+      padding: 8px;
+      border: 1px solid #7c62e4;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    /* --- [3] 설정 (프로필 사진 설정 포함) --- */
+    .settings-group {
+      background: #fafafa;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .profile-preview-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .profile-preview-img {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #7c62e4;
+    }
+
+    .form-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+
+    .file-input-wrapper {
+      position: relative;
+    }
+
+    .file-input-wrapper input[type="file"] {
+      display: none;
+    }
+
+    .file-upload-btn {
+      display: inline-block;
+      padding: 8px 14px;
+      background: #eef0fa;
+      color: #7c62e4;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
   </style>
 </head>
-<body class="flex justify-center min-h-screen bg-[#E5E5EA]">
+<body>
 
-  <!-- Screen Overlay Effects (Siren & Pop Bomb) -->
-  <div id="sirenOverlay" class="fixed inset-0 z-50 pointer-events-none hidden flex flex-col items-center justify-center animate-siren">
-    <div class="bg-red-600 text-white font-black text-xl px-6 py-4 rounded-3xl shadow-2xl flex items-center gap-3">
-      <span>🚨</span> 삐뽀! 캡처 경보 작동 중!
-    </div>
-  </div>
+<div class="app-container">
+  <header>ARCADE SOCIAL</header>
 
-  <div id="popBombContainer" class="fixed inset-0 z-50 pointer-events-none hidden overflow-hidden"></div>
+  <!-- 탭 메뉴 -->
+  <nav>
+    <button class="nav-btn active" onclick="switchTab('feedTab')">피드</button>
+    <button class="nav-btn" onclick="switchTab('settingsTab')">설정</button>
+  </nav>
 
-  <!-- Story Fullscreen Viewer Modal -->
-  <div id="storyViewer" class="fixed inset-0 z-50 bg-black hidden flex-col justify-between p-4">
-    <div class="flex justify-between items-center text-white pt-6">
-      <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-full bg-pink-300 flex items-center justify-center text-xs font-black text-black" id="storyViewerAvatar">R</div>
-        <span class="text-xs font-bold" id="storyViewerUser">User</span>
-      </div>
-      <button onclick="closeStoryViewer()" class="text-white text-xl font-bold p-2">✕</button>
-    </div>
-    <div class="flex-1 flex items-center justify-center text-white text-center p-6 font-extrabold text-lg" id="storyViewerContent">
-      스토리 내용
-    </div>
-    <div class="text-center text-gray-400 text-xs pb-6" id="storyViewerTime">방금 전</div>
-  </div>
-
-  <!-- Main App Frame -->
-  <div class="w-full max-w-md h-screen flex flex-col justify-between relative overflow-hidden bg-[#F2F2F7] shadow-2xl">
-
-    <!-- Top Navigation Bar -->
-    <header class="ios-glass sticky top-0 z-40 px-5 pt-10 pb-3 flex justify-between items-center">
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#FFD1DC] to-[#FFB6C1] flex items-center justify-center font-black text-lg shadow-sm">
-          🎈
-        </div>
-        <div>
-          <h1 class="text-base font-extrabold tracking-tight text-black flex items-center gap-1.5">
-            PiPPOP
-          </h1>
-          <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-            Status: <span id="currentJellyMoodText" class="text-pink-500 font-black">🔥 열공 젤리</span>
-          </p>
-        </div>
-      </div>
+  <main>
+    <!-- [FEED TAB] -->
+    <div id="feedTab" class="tab-content active">
       
-      <div class="flex items-center gap-2">
-        <button onclick="triggerSirenAlert()" class="p-2 rounded-full bg-red-50 text-red-500 font-bold text-xs active:scale-90 transition-transform">
-          🚨
-        </button>
+      <!-- 팝업 없는 인라인 글 작성 창 -->
+      <div class="create-post-card">
+        <div class="create-post-header">
+          <img id="postAvatar" class="profile-avatar" src="https://via.placeholder.com/150/7c62e4/ffffff?text=ROSSY" alt="내 프사">
+          <span style="font-weight: 600; font-size: 0.9rem;" id="postAuthorName">ROSSY</span>
+        </div>
+        <textarea id="newPostText" class="create-post-input" placeholder="어떤 생각을 하고 계신가요?"></textarea>
+        <div class="create-post-actions">
+          <button class="btn-primary" onclick="createPost()">게시하기</button>
+        </div>
       </div>
-    </header>
 
-    <!-- Main Dynamic Content Area -->
-    <main id="appContent" class="flex-1 overflow-y-auto px-4 py-4 space-y-4">
-      <!-- Dynamic Render via JS -->
-    </main>
+      <!-- 피드 목록 -->
+      <div id="feedList"></div>
+    </div>
 
-    <!-- Bottom Navigation Bar -->
-    <nav class="ios-glass sticky bottom-0 z-40 px-2 py-2.5 flex justify-around items-center border-t border-black/5">
-      <button onclick="switchTab('chat')" class="nav-btn flex flex-col items-center gap-0.5 text-[#FF8DA1]" data-tab="chat">
-        <i data-lucide="message-circle" class="w-5 h-5"></i>
-        <span class="text-[9px] font-bold">채팅</span>
-      </button>
-      <button onclick="switchTab('feed')" class="nav-btn flex flex-col items-center gap-0.5 text-gray-400" data-tab="feed">
-        <i data-lucide="layout-grid" class="w-5 h-5"></i>
-        <span class="text-[9px] font-bold">피드</span>
-      </button>
-      <button onclick="switchTab('story')" class="nav-btn flex flex-col items-center gap-0.5 text-gray-400" data-tab="story">
-        <i data-lucide="circle-dot" class="w-5 h-5"></i>
-        <span class="text-[9px] font-bold">스토리</span>
-      </button>
-      <button onclick="switchTab('profile')" class="nav-btn flex flex-col items-center gap-0.5 text-gray-400" data-tab="profile">
-        <i data-lucide="user" class="w-5 h-5"></i>
-        <span class="text-[9px] font-bold">설정</span>
-      </button>
-    </nav>
+    <!-- [SETTINGS TAB] -->
+    <div id="settingsTab" class="tab-content">
+      <div class="settings-group">
+        <h3 style="margin-bottom: 16px; font-size: 1.05rem;">프로필 설정</h3>
+        
+        <div class="profile-preview-wrapper">
+          <img id="settingAvatarPreview" class="profile-preview-img" src="https://via.placeholder.com/150/7c62e4/ffffff?text=ROSSY" alt="프로필 미리보기">
+          <label class="file-upload-btn">
+            프로필 사진 선택
+            <input type="file" id="profileImgInput" accept="image/*" onchange="handleProfileImageUpload(event)">
+          </label>
+        </div>
 
-  </div>
+        <label class="form-label">아이디</label>
+        <input type="text" id="settingUserId" class="form-input" value="ROSSY">
 
-  <script>
-    // =========================================================================
-    // 1. 상태 및 데이터 저장소
-    // =========================================================================
-    let currentTab = 'chat';
-    let isTyping = false;
-    let typingTimeout = null;
-    let selectedMood = '🔥 열공 젤리';
+        <label class="form-label">상태 메시지</label>
+        <input type="text" id="settingStatusMsg" class="form-input" value="ARCADE SOCIAL에 오신 것을 환영합니다!">
+
+        <button class="btn-primary" style="width: 100%; margin-top: 8px;" onclick="saveProfileSettings()">저장하기</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // 초기 데이터 상태
+  let userProfile = {
+    name: "ROSSY",
+    statusMsg: "ARCADE SOCIAL에 오신 것을 환영합니다!",
+    avatar: "https://via.placeholder.com/150/7c62e4/ffffff?text=ROSSY"
+  };
+
+  let posts = [
+    {
+      id: 1,
+      author: "ROSSY",
+      avatar: "https://via.placeholder.com/150/7c62e4/ffffff?text=ROSSY",
+      content: "오늘 ARCADE SOCIAL 웹 앱 업데이트 완료! 피드 수정 및 삭제 기능이 들어갔습니다 🎉",
+      time: "방금 전",
+      isEditing: false
+    }
+  ];
+
+  // 탭 전환
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
     
-    // 채팅 상태
-    let isBombMode = false;
-    let bombTimer = 0; 
-    let voiceFilter = 'normal'; // normal, baby, robot
-    let replyingToMessage = null; // 답장 대상 메시지 저장 변수
+    document.getElementById(tabId).classList.add('active');
+    event.target.classList.add('active');
+  }
 
-    // 사용자가 직접 작성하는 데이터 저장소
-    let chatMessages = JSON.parse(localStorage.getItem('pippop_chats')) || [];
-    let feedPosts = JSON.parse(localStorage.getItem('pippop_feeds')) || [];
-    let stories = JSON.parse(localStorage.getItem('pippop_stories')) || [];
-    let userProfile = JSON.parse(localStorage.getItem('pippop_profile')) || {
-      name: 'ROSSY',
-      handle: '@rossy',
-      bio: '나만의 삐뽀 공간 🎈'
+  // 화면 렌더링
+  function renderApp() {
+    // 프로필 UI 업데이트
+    document.getElementById('postAvatar').src = userProfile.avatar;
+    document.getElementById('postAuthorName').innerText = userProfile.name;
+    document.getElementById('settingAvatarPreview').src = userProfile.avatar;
+    document.getElementById('settingUserId').value = userProfile.name;
+    document.getElementById('settingStatusMsg').value = userProfile.statusMsg;
+
+    // 피드 목록 렌더링
+    const feedList = document.getElementById('feedList');
+    feedList.innerHTML = '';
+
+    posts.forEach(post => {
+      const card = document.createElement('div');
+      card.className = 'post-card';
+
+      if (post.isEditing) {
+        // 수정 모드 렌더링
+        card.innerHTML = `
+          <div class="post-header">
+            <div class="user-info">
+              <img class="profile-avatar" src="${post.avatar}">
+              <span class="user-name">${post.author}</span>
+            </div>
+          </div>
+          <textarea id="edit-input-${post.id}" class="edit-textarea">${post.content}</textarea>
+          <div style="display: flex; gap: 6px; justify-content: flex-end;">
+            <button class="btn-small" onclick="cancelEdit(${post.id})">취소</button>
+            <button class="btn-primary" style="padding: 4px 10px; font-size: 0.8rem;" onclick="saveEdit(${post.id})">저장</button>
+          </div>
+        `;
+      } else {
+        // 일반 글 렌더링
+        card.innerHTML = `
+          <div class="post-header">
+            <div class="user-info">
+              <img class="profile-avatar" src="${post.avatar}">
+              <div>
+                <div class="user-name">${post.author}</div>
+                <div class="post-time">${post.time}</div>
+              </div>
+            </div>
+            <div class="post-menu">
+              <button class="btn-small" onclick="toggleEdit(${post.id})">수정</button>
+              <button class="btn-small danger" onclick="deletePost(${post.id})">삭제</button>
+            </div>
+          </div>
+          <div class="post-content">${escapeHtml(post.content)}</div>
+        `;
+      }
+
+      feedList.appendChild(card);
+    });
+  }
+
+  // [피드] 새 게시글 등록 (인라인 작성)
+  function createPost() {
+    const input = document.getElementById('newPostText');
+    const content = input.value.trim();
+
+    if (!content) {
+      alert("내용을 입력해주세요.");
+      return;
+    }
+
+    const newPost = {
+      id: Date.now(),
+      author: userProfile.name,
+      avatar: userProfile.avatar,
+      content: content,
+      time: "방금 전",
+      isEditing: false
     };
 
-    const moodOptions = ['🔥 열공 젤리', '🍕 배고픈 젤리', '💤 피곤한 젤리', '🎀 몽글 젤리', '🐱 냥냥 젤리'];
+    posts.unshift(newPost);
+    input.value = '';
+    renderApp();
+  }
 
-    function saveData() {
-      localStorage.setItem('pippop_chats', JSON.stringify(chatMessages));
-      localStorage.setItem('pippop_feeds', JSON.stringify(feedPosts));
-      localStorage.setItem('pippop_stories', JSON.stringify(stories));
-      localStorage.setItem('pippop_profile', JSON.stringify(userProfile));
+  // [피드] 게시글 삭제
+  function deletePost(id) {
+    if (confirm("게시글을 삭제하시겠습니까?")) {
+      posts = posts.filter(post => post.id !== id);
+      renderApp();
+    }
+  }
+
+  // [피드] 수정 모드 토글 및 저장
+  function toggleEdit(id) {
+    posts = posts.map(post => post.id === id ? { ...post, isEditing: true } : post);
+    renderApp();
+  }
+
+  function cancelEdit(id) {
+    posts = posts.map(post => post.id === id ? { ...post, isEditing: false } : post);
+    renderApp();
+  }
+
+  function saveEdit(id) {
+    const updatedContent = document.getElementById(`edit-input-${id}`).value.trim();
+    if (!updatedContent) {
+      alert("내용을 입력해주세요.");
+      return;
     }
 
-    function playPippopSound(type) {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        if (type === 'pong') {
-          osc.frequency.setValueAtTime(587.33, ctx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15);
-          gain.gain.setValueAtTime(0.2, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.15);
-        } else if (type === 'siren') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(900, ctx.currentTime);
-          osc.frequency.linearRampToValueAtTime(400, ctx.currentTime + 0.3);
-          gain.gain.setValueAtTime(0.3, ctx.currentTime);
-          gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.3);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.3);
-        }
-      } catch (e) { console.log(e); }
-    }
-
-    function triggerSirenAlert() {
-      playPippopSound('siren');
-      const siren = document.getElementById('sirenOverlay');
-      siren.classList.remove('hidden');
-      setTimeout(() => siren.classList.add('hidden'), 1500);
-    }
-
-    function switchTab(tab) {
-      currentTab = tab;
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const isActive = btn.dataset.tab === tab;
-        btn.classList.toggle('text-[#FF8DA1]', isActive);
-        btn.classList.toggle('text-gray-400', !isActive);
-      });
-      render();
-    }
-
-    // =========================================================================
-    // 2. 채팅 및 답장(Reply) 핸들러
-    // =========================================================================
-    function setReplyTarget(msgId) {
-      const msg = chatMessages.find(m => m.id === msgId);
-      if (msg) {
-        replyingToMessage = msg;
-        render();
+    posts = posts.map(post => {
+      if (post.id === id) {
+        return { ...post, content: updatedContent, isEditing: false };
       }
+      return post;
+    });
+
+    renderApp();
+  }
+
+  // [설정] 프로필 사진 파일 업로드 처리
+  function handleProfileImageUpload(event) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        userProfile.avatar = e.target.result;
+        document.getElementById('settingAvatarPreview').src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  // [설정] 프로필 저장
+  function saveProfileSettings() {
+    const newName = document.getElementById('settingUserId').value.trim();
+    const newStatus = document.getElementById('settingStatusMsg').value.trim();
+
+    if (!newName) {
+      alert("아이디를 입력해주세요.");
+      return;
     }
 
-    function cancelReply() {
-      replyingToMessage = null;
-      render();
-    }
+    userProfile.name = newName;
+    userProfile.statusMsg = newStatus;
 
-    function sendMessage() {
-      const input = document.getElementById('chatInput');
-      if (!input || !input.value.trim()) return;
+    alert("프로필 설정이 저장되었습니다!");
+    renderApp();
+  }
 
-      const text = input.value.trim();
-      const msgId = Date.now();
+  // 텍스트 보안 이스케이프
+  function escapeHtml(str) {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
 
-      let formattedText = text;
-      if (voiceFilter === 'baby') formattedText = `👶 [아기삐뽀]: ${text}`;
-      if (voiceFilter === 'robot') formattedText = `🤖 [로봇삐뽀]: ${text}`;
+  // 초기 실행
+  renderApp();
+</script>
 
-      chatMessages.push({
-        id: msgId,
-        sender: userProfile.name,
-        text: formattedText,
-        isMe: true,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        isBomb: bombTimer > 0,
-        timer: bombTimer,
-        replyTo: replyingToMessage ? {
-          sender: replyingToMessage.sender,
-          text: replyingToMessage.text
-        } : null
-      });
-
-      playPippopSound('pong');
-
-      if (isBombMode) {
-        triggerPopBombAnimation(formattedText);
-      }
-
-      if (bombTimer > 0) {
-        const currentTimer = bombTimer;
-        setTimeout(() => {
-          const idx = chatMessages.findIndex(m => m.id === msgId);
-          if (idx !== -1) {
-            chatMessages.splice(idx, 1);
-            saveData();
-            render();
-          }
-        }, currentTimer * 1000);
-      }
-
-      replyingToMessage = null; // 답장 상태 초기화
-      saveData();
-      input.value = '';
-      isTyping = false;
-      render();
-    }
-
-    function triggerPopBombAnimation(text) {
-      const container = document.getElementById('popBombContainer');
-      container.innerHTML = '';
-      container.classList.remove('hidden');
-
-      for (let i = 0; i < 10; i++) {
-        const bubble = document.createElement('div');
-        bubble.className = 'absolute p-3.5 pippop-bubble-me text-xs font-bold shadow-2xl animate-pop-bomb';
-        bubble.style.top = `${Math.random() * 70 + 15}%`;
-        bubble.style.left = `${Math.random() * 60 + 10}%`;
-        bubble.innerText = `💣 ${text}`;
-        container.appendChild(bubble);
-      }
-
-      setTimeout(() => {
-        container.classList.add('hidden');
-        container.innerHTML = '';
-      }, 1600);
-    }
-
-    function handleTyping() {
-      isTyping = true;
-      renderCloudIndicator();
-      clearTimeout(typingTimeout);
-      typingTimeout = setTimeout(() => {
-        isTyping = false;
-        renderCloudIndicator();
-      }, 1500);
-    }
-
-    function renderCloudIndicator() {
-      const cloudArea = document.getElementById('telepathyCloud');
-      if (cloudArea) {
-        if (isTyping) cloudArea.classList.remove('hidden');
-        else cloudArea.classList.add('hidden');
-      }
-    }
-
-    // =========================================================================
-    // 3. 피드 & 스토리 핸들러
-    // =========================================================================
-    function createPost() {
-      const text = prompt('피드에 공유할 내용을 입력하세요:');
-      if (!text || !text.trim()) return;
-
-      feedPosts.unshift({
-        id: Date.now(),
-        author: userProfile.name,
-        handle: userProfile.handle,
-        content: text.trim(),
-        likes: 0,
-        liked: false,
-        comments: [],
-        time: '방금 전'
-      });
-
-      saveData();
-      render();
-    }
-
-    function toggleLike(postId) {
-      const post = feedPosts.find(p => p.id === postId);
-      if (post) {
-        post.liked = !post.liked;
-        post.likes += post.liked ? 1 : -1;
-        saveData();
-        render();
-      }
-    }
-
-    function addComment(postId) {
-      const text = prompt('댓글을 입력하세요:');
-      if (!text || !text.trim()) return;
-
-      const post = feedPosts.find(p => p.id === postId);
-      if (post) {
-        post.comments.push({
-          author: userProfile.name,
-          text: text.trim()
-        });
-        saveData();
-        render();
-      }
-    }
-
-    function createStory() {
-      const text = prompt('24시간 동안 공유할 스토리 문구를 입력하세요:');
-      if (!text || !text.trim()) return;
-
-      stories.unshift({
-        id: Date.now(),
-        author: userProfile.name,
-        content: text.trim(),
-        time: '방금 전'
-      });
-
-      saveData();
-      render();
-    }
-
-    function openStoryViewer(storyId) {
-      const story = stories.find(s => s.id === storyId);
-      if (!story) return;
-
-      document.getElementById('storyViewerUser').innerText = story.author;
-      document.getElementById('storyViewerAvatar').innerText = story.author[0] || 'U';
-      document.getElementById('storyViewerContent').innerText = story.content;
-      document.getElementById('storyViewerTime').innerText = story.time;
-      document.getElementById('storyViewer').classList.remove('hidden');
-      document.getElementById('storyViewer').classList.add('flex');
-    }
-
-    function closeStoryViewer() {
-      document.getElementById('storyViewer').classList.add('hidden');
-      document.getElementById('storyViewer').classList.remove('flex');
-    }
-
-    function setMood(mood) {
-      selectedMood = mood;
-      document.getElementById('currentJellyMoodText').innerText = mood;
-      render();
-    }
-
-    function updateProfile() {
-      const name = document.getElementById('editNameInput').value;
-      const bio = document.getElementById('editBioInput').value;
-      
-      if (name.trim()) userProfile.name = name.trim();
-      if (bio.trim()) userProfile.bio = bio.trim();
-
-      saveData();
-      alert('프로필이 업데이트되었습니다!');
-      render();
-    }
-
-    // =========================================================================
-    // 4. 동적 UI 렌더링
-    // =========================================================================
-    function render() {
-      saveData();
-      const app = document.getElementById('appContent');
-
-      // TAB 1: 채팅 스페이스
-      if (currentTab === 'chat') {
-        app.innerHTML = `
-          <div class="flex flex-col h-[520px] justify-between">
-            <div class="flex-1 overflow-y-auto space-y-3 pr-1">
-              <div class="text-center my-1">
-                <span class="text-[9px] bg-gray-200 text-gray-500 px-3 py-1 rounded-full font-bold">비밀 암호화된 삐뽀 공간 🔒</span>
-              </div>
-
-              ${chatMessages.length === 0 ? `
-                <div class="text-center py-20 text-gray-400 space-y-2">
-                  <p class="text-2xl">💬</p>
-                  <p class="text-xs font-bold">아직 메시지가 없습니다.</p>
-                  <p class="text-[10px]">첫 메시지를 입력하여 대화를 시작해보세요!</p>
-                </div>
-              ` : ''}
-
-              ${chatMessages.map(m => `
-                <div class="flex flex-col items-end">
-                  <span class="text-[10px] text-gray-400 font-bold mb-0.5 px-1">${m.sender}</span>
-                  
-                  <div class="flex items-center gap-1.5 max-w-[85%] justify-end">
-                    <!-- 답장 유도 화살표 버튼 -->
-                    <button onclick="setReplyTarget(${m.id})" class="p-1.5 rounded-full hover:bg-gray-200 text-gray-400 hover:text-pink-500 transition-colors" title="이 메시지에 답장">
-                      <i data-lucide="reply" class="w-3.5 h-3.5"></i>
-                    </button>
-
-                    <!-- 말풍선 본체 -->
-                    <div class="p-3.5 text-xs font-semibold shadow-sm pippop-bubble-me flex flex-col gap-1">
-                      ${m.replyTo ? `
-                        <div class="bg-black/10 p-2 rounded-xl text-[10px] border-l-2 border-black/30 mb-0.5">
-                          <p class="font-bold text-gray-700">↩️ ${m.replyTo.sender}</p>
-                          <p class="text-gray-600 truncate">${m.replyTo.text}</p>
-                        </div>
-                      ` : ''}
-                      <span>${m.text}</span>
-                      ${m.isBomb ? `<span class="text-[9px] font-black text-red-500 flex items-center gap-1">💣 ${m.timer}초 후 자폭!</span>` : ''}
-                    </div>
-                  </div>
-
-                  <span class="text-[8px] text-gray-400 mt-1 px-1">${m.time}</span>
-                </div>
-              `).join('')}
-
-              <div id="telepathyCloud" class="${isTyping ? '' : 'hidden'} flex items-center gap-2 text-xs font-bold text-[#FF8DA1] bg-pink-50 p-2.5 rounded-2xl animate-cloud">
-                <span>🔮 삐뽀 텔레파시: 메시지를 작성하는 중...</span>
-              </div>
-            </div>
-
-            <!-- Chat Input & Reply Preview Area -->
-            <div class="pt-2 space-y-2">
-              
-              <!-- 답장 선택 시 표시되는 프리뷰 창 -->
-              ${replyingToMessage ? `
-                <div class="flex justify-between items-center bg-pink-100/80 px-3 py-2 rounded-xl text-xs border border-pink-200">
-                  <div class="truncate pr-2">
-                    <span class="font-bold text-pink-600">↩️ ${replyingToMessage.sender}님에게 답장 중:</span>
-                    <span class="text-gray-600 text-[11px] ml-1">${replyingToMessage.text}</span>
-                  </div>
-                  <button onclick="cancelReply()" class="text-gray-400 font-bold hover:text-red-500 text-sm px-1">✕</button>
-                </div>
-              ` : ''}
-
-              <!-- 옵션 버튼들 -->
-              <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-[10px] font-bold">
-                <button onclick="isBombMode = !isBombMode; render();" class="px-2.5 py-1 rounded-full whitespace-nowrap ${isBombMode ? 'bg-pink-500 text-white' : 'bg-gray-200 text-gray-600'}">
-                  💣 퐁퐁 폭탄 ${isBombMode ? 'ON' : 'OFF'}
-                </button>
-                <button onclick="bombTimer = bombTimer === 0 ? 5 : 0; render();" class="px-2.5 py-1 rounded-full whitespace-nowrap ${bombTimer > 0 ? 'bg-red-500 text-white' : 'bg-gray-200 text-gray-600'}">
-                  ⏱️ 5초 자폭 ${bombTimer > 0 ? 'ON' : 'OFF'}
-                </button>
-                <button onclick="voiceFilter = voiceFilter === 'normal' ? 'baby' : (voiceFilter === 'baby' ? 'robot' : 'normal'); render();" class="px-2.5 py-1 rounded-full whitespace-nowrap bg-purple-100 text-purple-600">
-                  🎙️ 음성필터: ${voiceFilter === 'normal' ? '일반' : (voiceFilter === 'baby' ? '아기' : '로봇')}
-                </button>
-              </div>
-
-              <!-- 입력창 -->
-              <div class="flex gap-1.5">
-                <input type="text" id="chatInput" oninput="handleTyping()" onkeypress="if(event.key==='Enter') sendMessage()" placeholder="${replyingToMessage ? '답장 메시지 입력...' : '메시지를 입력하세요...'}" class="flex-1 p-3.5 rounded-2xl bg-white border border-black/5 text-xs font-semibold outline-none focus:ring-2 focus:ring-[#FFB6C1]" />
-                <button onclick="sendMessage()" class="py-3.5 px-5 rounded-2xl pippop-btn-pink font-extrabold text-xs">전송</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      // TAB 2: 피드 스페이스
-      else if (currentTab === 'feed') {
-        app.innerHTML = `
-          <div class="space-y-3">
-            <div class="flex justify-between items-center px-1">
-              <h2 class="text-base font-extrabold text-gray-900">소셜 피드 📮</h2>
-              <button onclick="createPost()" class="px-3 py-1.5 rounded-full pippop-btn-pink font-extrabold text-xs flex items-center gap-1">
-                <span>✏️</span> 새 피드 작성
-              </button>
-            </div>
-
-            <div class="space-y-3 max-h-[460px] overflow-y-auto pr-1">
-              ${feedPosts.length === 0 ? `
-                <div class="ios-card p-10 text-center text-gray-400 space-y-2">
-                  <p class="text-3xl">📝</p>
-                  <p class="text-xs font-bold">등록된 피드가 없습니다.</p>
-                  <p class="text-[10px]">새 피드 작성 버튼을 눌러 소식을 공유해보세요!</p>
-                </div>
-              ` : ''}
-
-              ${feedPosts.map(p => `
-                <div class="ios-card p-4 space-y-3">
-                  <div class="flex justify-between items-center">
-                    <div class="flex items-center gap-2">
-                      <div class="w-8 h-8 rounded-full bg-pink-100 font-black text-xs text-pink-500 flex items-center justify-center">
-                        ${p.author[0]}
-                      </div>
-                      <div>
-                        <h4 class="font-bold text-xs text-gray-900">${p.author}</h4>
-                        <p class="text-[9px] text-gray-400">${p.handle} • ${p.time}</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <p class="text-xs font-medium text-gray-800 leading-relaxed whitespace-pre-wrap">${p.content}</p>
-
-                  <div class="pt-2 border-t flex items-center gap-4 text-xs font-bold text-gray-500">
-                    <button onclick="toggleLike(${p.id})" class="flex items-center gap-1 ${p.liked ? 'text-pink-500' : ''}">
-                      <span>${p.liked ? '❤️' : '🤍'}</span>
-                      <span>${p.likes}</span>
-                    </button>
-                    <button onclick="addComment(${p.id})" class="flex items-center gap-1">
-                      <span>💬</span>
-                      <span>${p.comments.length}</span>
-                    </button>
-                  </div>
-
-                  ${p.comments.length > 0 ? `
-                    <div class="bg-gray-50 p-2.5 rounded-xl space-y-1.5 text-[11px]">
-                      ${p.comments.map(c => `
-                        <div><span class="font-bold text-gray-900">${c.author}:</span> <span class="text-gray-700">${c.text}</span></div>
-                      `).join('')}
-                    </div>
-                  ` : ''}
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `;
-      }
-
-      // TAB 3: 스토리 스페이스
-      else if (currentTab === 'story') {
-        app.innerHTML = `
-          <div class="space-y-4">
-            <div class="flex justify-between items-center px-1">
-              <h2 class="text-base font-extrabold text-gray-900">24시간 스토리 ⭕</h2>
-              <button onclick="createStory()" class="px-3 py-1.5 rounded-full pippop-btn-pink font-extrabold text-xs flex items-center gap-1">
-                <span>✨</span> 스토리 추가
-              </button>
-            </div>
-
-            <div class="grid grid-cols-3 gap-3">
-              ${stories.length === 0 ? `
-                <div class="col-span-3 ios-card p-10 text-center text-gray-400 space-y-2">
-                  <p class="text-3xl">🫧</p>
-                  <p class="text-xs font-bold">등록된 스토리가 없습니다.</p>
-                  <p class="text-[10px]">오늘 일상의 한 줄을 스토리로 올려보세요!</p>
-                </div>
-              ` : ''}
-
-              ${stories.map(s => `
-                <div onclick="openStoryViewer(${s.id})" class="ios-card p-3 h-32 flex flex-col justify-between items-center text-center cursor-pointer border-2 border-pink-300 active:scale-95 transition-transform bg-gradient-to-b from-pink-50 to-white">
-                  <div class="w-10 h-10 rounded-full bg-pink-200 flex items-center justify-center font-black text-pink-600 text-xs">
-                    ${s.author[0]}
-                  </div>
-                  <p class="text-[10px] font-bold text-gray-800 line-clamp-2">${s.content}</p>
-                  <span class="text-[8px] text-gray-400">${s.time}</span>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `;
-      }
-
-      // TAB 4: 프로필 및 사용자 설정
-      else if (currentTab === 'profile') {
-        app.innerHTML = `
-          <div class="space-y-4">
-            <h2 class="text-base font-extrabold text-gray-900 px-1">프로필 및 설정 ⚙️</h2>
-            
-            <div class="ios-card p-5 space-y-4 text-center">
-              <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-pink-200 to-purple-200 flex items-center justify-center text-4xl shadow-inner">
-                ☁️
-              </div>
-              
-              <div class="space-y-2 text-left">
-                <div>
-                  <label class="text-[10px] font-bold text-gray-400">이름 / 닉네임</label>
-                  <input type="text" id="editNameInput" value="${userProfile.name}" class="w-full p-2.5 rounded-xl border border-gray-200 text-xs font-bold outline-none focus:ring-2 focus:ring-pink-300" />
-                </div>
-                <div>
-                  <label class="text-[10px] font-bold text-gray-400">상태 메시지</label>
-                  <input type="text" id="editBioInput" value="${userProfile.bio}" class="w-full p-2.5 rounded-xl border border-gray-200 text-xs font-bold outline-none focus:ring-2 focus:ring-pink-300" />
-                </div>
-                <button onclick="updateProfile()" class="w-full py-2.5 rounded-xl pippop-btn-pink font-extrabold text-xs mt-1">프로필 저장</button>
-              </div>
-
-              <!-- Mood Jelly Selector -->
-              <div class="pt-3 border-t text-left space-y-2">
-                <p class="text-xs font-bold text-gray-500">기분 젤리 상태</p>
-                <div class="flex flex-wrap gap-1.5">
-                  ${moodOptions.map(m => `
-                    <button onclick="setMood('${m}')" class="text-xs px-3 py-1.5 rounded-full font-bold ${selectedMood === m ? 'bg-pink-500 text-white' : 'bg-gray-100 text-gray-600'}">
-                      ${m}
-                    </button>
-                  `).join('')}
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      lucide.createIcons();
-    }
-
-    render();
-  </script>
 </body>
 </html>
